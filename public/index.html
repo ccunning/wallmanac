@@ -81,11 +81,23 @@ function contrastColor(color){
   return (0.299*r + 0.587*g + 0.114*b)/255 > 0.6 ? '#12181B' : '#FFFFFF';
 }
 const DEFAULT_ICON = 'fa-solid fa-house';
+// Font Awesome 6 splits the icon name (fa-plane) from the style that supplies
+// the font (fa-solid, fa-brands, …); a name on its own sets a codepoint with no
+// font to render it, so config may give just the name and we prefix the default
+// style. Matched per whitespace-separated token rather than by substring —
+// fa-lightbulb contains "fa-light" but is still only a name.
+const FA_STYLES = new Set([
+  'fa-solid', 'fa-regular', 'fa-light', 'fa-thin', 'fa-duotone', 'fa-brands',
+  'fas', 'far', 'fal', 'fat', 'fad', 'fab', // Font Awesome 5 shorthand
+]);
 function renderIcon(symbol){
   const s = (symbol || '').trim();
   if(!s) return `<i class="${DEFAULT_ICON}"></i>`;
   // Treat any string containing an "fa-" token as Font Awesome classes.
-  if(/(^|\s)fa-/.test(s)) return `<i class="${s.includes('fa-solid')||s.includes('fa-regular')||s.includes('fa-brands')||s.includes('fa-light')?'':'fa-solid '}${s}"></i>`;
+  const tokens = s.split(/\s+/);
+  if(tokens.some(t => t.startsWith('fa-'))){
+    return `<i class="${tokens.some(t => FA_STYLES.has(t)) ? '' : 'fa-solid '}${s}"></i>`;
+  }
   return s; // literal text / emoji fallback for backwards compat
 }
 // All-day events arrive anchored to UTC midnight of the date they name (see

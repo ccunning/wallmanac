@@ -5,6 +5,10 @@
 // The rules below are also a live example of field-level fall-through: the
 // Denver rule sets a color and no symbol, so the Flight rule underneath it
 // still gets to supply the plane icon.
+//
+// They double as a tour of every symbol format the display accepts — bare icon
+// names, the three Font Awesome 6 Free styles, Font Awesome 5 shorthand, and
+// plain emoji. See renderIcon() in public/index.html.
 
 module.exports = {
   calendars: [
@@ -26,11 +30,41 @@ module.exports = {
       symbol: 'fa-solid fa-cake-candles',
       transform: { search: "^(.*) '(\\d{4})$", replace: '$1 ($2)', yearmatchgroup: 2 },
     },
+
+    // ── Symbol formats ──────────────────────────────────────────────────────
+    // Fully qualified "<style> <name>" — what fontawesome.com gives you when
+    // you copy an icon, and the form that always works.
     { keyword: 'Soccer',   color: '#C97064', symbol: 'fa-solid fa-futbol' },
     { keyword: 'Dentist|Vet|cleaning', color: '#5FA8A0', symbol: 'fa-solid fa-stethoscope' },
-    { keyword: 'Trash',    symbol: 'fa-solid fa-trash' },
     { keyword: 'market|Grocery', color: '#6AA84F', symbol: 'fa-solid fa-basket-shopping' },
-    { keyword: 'Piano|Book club|Trivia|Board game', symbol: 'fa-solid fa-music' },
+
+    // Just the name — the fa-solid style is filled in for you.
+    { keyword: 'Piano',    symbol: 'fa-music' },
+    { keyword: 'Trash',    symbol: 'fa-trash' },
+    { keyword: 'Oil change|Car inspection', color: '#8C979B', symbol: 'fa-car' },
+    // …including names that merely start with the letters of another style.
+    // fa-lightbulb is not "fa-light" + "bulb", and is styled solid like the rest.
+    { keyword: 'Budget review', color: '#B18F5B', symbol: 'fa-lightbulb' },
+
+    // The regular (outline) style. Only some Free icons have one — bookmark,
+    // star, calendar, clock, bell and friends do; most are solid-only.
+    { keyword: 'Book club', color: '#7C6BB1', symbol: 'fa-regular fa-bookmark' },
+
+    // Brand icons live in their own font and always need the fa-brands style.
+    { keyword: 'Sprint planning|Client workshop', color: '#5B7DB1', symbol: 'fa-brands fa-slack' },
+
+    // Font Awesome 5 shorthand (fas/far/fab/…) is still understood.
+    { keyword: 'School pickup|Parent-teacher', color: '#6AA84F', symbol: 'fas fa-school' },
+
+    // Plain emoji — anything without an "fa-" token is emitted as-is, so no
+    // icon font is involved. Multi-codepoint sequences are fine.
+    { keyword: 'Long run',   symbol: '🏃' },
+    { keyword: 'Haircut',    symbol: '✂️' },
+    { keyword: 'Call home',  symbol: '📞' },
+    { keyword: 'Anniversary', color: '#C97064', symbol: '❤️' },
+    { keyword: 'Lunch with|Team dinner', symbol: '🍽️' },
+    { keyword: 'Trivia|Board game', symbol: '🎲' },
+
     { keyword: 'trip|Hotel', color: '#B18F5B', symbol: 'fa-solid fa-suitcase' },
   ],
 

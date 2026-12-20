@@ -238,6 +238,13 @@ function renderMonthGrid(){
   boxes.forEach(fitDayCell);
 }
 
+// Event ends are exclusive: an all-day event on Friday ends at Saturday 00:00,
+// so an end equal to `today` means it's already over. The start check keeps
+// zero-length events that sit exactly at midnight today.
+function inAgendaWindow(e, today, end){
+  return e.start < end && (e.end > today || e.start >= today);
+}
+
 function renderAgenda(){
   const list = document.getElementById('agenda-list');
   list.innerHTML = '';
@@ -245,7 +252,7 @@ function renderAgenda(){
   const end = addDays(today, SETTINGS.agendaDaysAhead);
 
   const upcoming = allEvents
-    .filter(e => e.start < end && e.end >= today)
+    .filter(e => inAgendaWindow(e, today, end))
     .sort((a,b)=>a.start-b.start);
 
   if(upcoming.length === 0){

@@ -47,7 +47,7 @@ build: ## Build the image for this machine
 	docker build $(BUILD_ARGS) -t $(IMAGE):$(TAG) -t $(IMAGE):latest .
 
 up: ## Build and start the stack via docker compose
-	docker compose up -d --build
+	REVISION=$(REVISION) docker compose up -d --build
 
 down: ## Stop the stack
 	docker compose down
@@ -62,7 +62,7 @@ fixture: ## Regenerate demo/demo.ics anchored to today
 	docker run --rm -v "$(CURDIR)":/app -w /app -e TZ="$(HOST_TZ)" $(NODE_IMAGE) node tools/generate-demo-ics.js
 
 demo: fixture ## Run the display against the fixture calendar on :8081
-	docker compose -f docker-compose.demo.yml up -d --build
+	REVISION=$(REVISION) docker compose -f docker-compose.demo.yml up -d --build
 	@echo "demo running at http://localhost:8081  (make demo-down to stop)"
 
 demo-down: ## Stop the demo stack

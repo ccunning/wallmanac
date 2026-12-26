@@ -57,12 +57,16 @@
     </aside>
   </main>
 
-  <div id="status"></div>
+  <div id="footer">
+    <span id="build-hash"></span>
+    <span id="status"></span>
+  </div>
 </div>
 
 <script>
 let SETTINGS = { weekStartsOn: 0, use24HourClock: false, agendaDaysAhead: 14, maxEventsPerDayCell: 2, todosEnabled: false, todoTitle: 'To-do' };
 let allEvents = []; // parsed from /api/events, dates as Date objects
+let loadedBuildRevision = null;
 
 function pad(n){ return n.toString().padStart(2,'0'); }
 // Event/task titles come from third-party calendar feeds — never trust them raw
@@ -326,11 +330,29 @@ function setStatus(msg, isError){
   el.classList.toggle('error', !!isError);
 }
 
+function updateBuildRevision(rev){
+  if(!rev) return;
+  if(loadedBuildRevision && loadedBuildRevision !== rev){
+    // The backend restarted on a new build — reload so the wall display picks
+    // up any updated UI assets along with the new build hash.
+    window.location.reload();
+    return;
+  }
+  loadedBuildRevision = rev;
+  const el = document.getElementById('build-hash');
+  if(el){
+    el.textContent = rev;
+    el.title = `Build ${rev}`;
+  }
+}
+
 async function loadSettings(){
   try{
     const res = await fetch('/api/settings');
     if(res.ok){
-      SETTINGS = { ...SETTINGS, ...(await res.json()) };
+      const data = await res.json();
+      SETTINGS = { ...SETTINGS, ...data };
+      updateBuildRevision(data.buildRevision);
       const r = document.documentElement.style;
       if(SETTINGS.weekStripHeight) r.setProperty('--week-strip-height', SETTINGS.weekStripHeight);
       const t = SETTINGS.theme || {};
@@ -349,6 +371,7 @@ async function refreshData(){
     const res = await fetch('/api/events');
     if(!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
+    updateBuildRevision(data.buildRevision);
     allEvents = (data.events || []).map(e => ({ ...e, start: parseEventDate(e.start, e.allDay), end: parseEventDate(e.end, e.allDay) }));
     renderAll();
     setStatus(data.errors && data.errors.length ? 'Some calendars failed: ' + data.errors.join(' | ') : '', data.errors && data.errors.length > 0);
@@ -658,13 +681,28 @@ body{
   color: var(--today-ring);
 }
 
-#status{
+#footer{
   position: fixed;
-  bottom: 10px;
+  bottom: 8px;
   left: 32px;
+  right: 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-family: var(--font-mono);
   font-size: 11px;
+  line-height: 1;
   color: var(--text-dim);
+}
+#build-hash{
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+#build-hash:empty{ display: none; }
+#status{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 #status.error{ color: #C97064; }
 </style>

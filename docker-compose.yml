@@ -1,6 +1,9 @@
 services:
   wallmanac:
-    build: .
+    build:
+      context: .
+      args:
+        REVISION: ${REVISION:-unknown}
     container_name: wallmanac
     restart: unless-stopped
     ports:

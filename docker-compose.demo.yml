@@ -3,7 +3,10 @@
 # demo/demo.ics against today's date first.
 services:
   wallmanac-demo:
-    build: .
+    build:
+      context: .
+      args:
+        REVISION: ${REVISION:-unknown}
     container_name: wallmanac-demo
     ports:
       - "8081:3000"

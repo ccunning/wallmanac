@@ -86,9 +86,11 @@ jobs:
           push: ${{ steps.gate.outputs.push == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          # REVISION feeds both the OCI label and the BUILD_REVISION env var
+          # displayed in the bottom-left corner of the UI.
           build-args: |
             VERSION=${{ steps.meta.outputs.version }}
-            REVISION=${{ github.sha }}
+            REVISION=${{ github.event.pull_request.head.sha || github.sha }}
             CREATED=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.created'] }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

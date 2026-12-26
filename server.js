@@ -4,11 +4,13 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { applyCustomEvents } = require('./customEvents');
 const { fetchRange, fetchAll } = require('./calendars');
+const { resolveBuildRevision } = require('./buildInfo');
 const googleTasks = require('./googleTasks');
 
 const app = express();
 
 const CONFIG_PATH = '/config/config.js';
+const BUILD_REVISION = resolveBuildRevision();
 
 function getConfig() {
   delete require.cache[CONFIG_PATH];
@@ -147,7 +149,7 @@ app.get('/api/events', (req, res) => {
   const events = cache.rawEvents
     .map((ev) => applyCustomEvents(ev, customEvents))
     .filter((ev) => ev !== null);
-  res.json({ events, errors: cache.errors, lastUpdated: cache.lastUpdated });
+  res.json({ events, errors: cache.errors, lastUpdated: cache.lastUpdated, buildRevision: BUILD_REVISION });
 });
 
 app.get('/api/todos', (req, res) => {
@@ -156,7 +158,12 @@ app.get('/api/todos', (req, res) => {
 
 app.get('/api/settings', (req, res) => {
   const { settings, googleTasks: tasksConfig } = getConfig();
-  res.json({ ...settings, todosEnabled: !!(tasksConfig && tasksConfig.enabled), todoTitle: tasksConfig && tasksConfig.title });
+  res.json({
+    ...settings,
+    todosEnabled: !!(tasksConfig && tasksConfig.enabled),
+    todoTitle: tasksConfig && tasksConfig.title,
+    buildRevision: BUILD_REVISION,
+  });
 });
 
 // One-time setup: visit this from a browser on the machine running Docker.
@@ -187,7 +194,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 const { settings: initialSettings, calendars: initialCalendars } = getConfig();
 const port = initialSettings.port || 3000;
 app.listen(port, () => {
-  console.log(`[wallmanac] listening on port ${port}`);
+  console.log(`[wallmanac] listening on port ${port} (build ${BUILD_REVISION})`);
   if (initialCalendars.length === 0) {
     console.warn('[wallmanac] no calendars configured — edit config.js');
   }
